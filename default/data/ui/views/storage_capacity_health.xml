@@ -106,21 +106,13 @@
     "ds_pool_fill_bands": {
       "type": "ds.search",
       "options": {
-        "query": "| mstats latest(pve_zpool_cap_percent) AS fill_pct WHERE index=host_metrics span=5m BY host pool | stats latest(fill_pct) AS fill_pct BY host pool | search host=$node$ pool=$pool$ | eval pool_label=host.\" / \".pool | eval green_fill=if(fill_pct<70,fill_pct,null()), yellow_fill=if(fill_pct>=70 AND fill_pct<80,fill_pct,null()), orange_fill=if(fill_pct>=80 AND fill_pct<90,fill_pct,null()), red_fill=if(fill_pct>=90,fill_pct,null()) | table pool_label green_fill yellow_fill orange_fill red_fill",
-        "queryParameters": {
-          "earliest": "$time.earliest$",
-          "latest": "$time.latest$"
-        }
+        "query": "| mstats latest(pve_zpool_cap_percent) AS fill_pct WHERE index=host_metrics span=5m BY host pool | stats latest(fill_pct) AS fill_pct BY host pool | search host=$node$ pool=$pool$ | eval pool_label=host.\" / \".pool | eval green_fill=if(fill_pct<70,fill_pct,null()), yellow_fill=if(fill_pct>=70 AND fill_pct<80,fill_pct,null()), orange_fill=if(fill_pct>=80 AND fill_pct<90,fill_pct,null()), red_fill=if(fill_pct>=90,fill_pct,null()) | table pool_label green_fill yellow_fill orange_fill red_fill"
       }
     },
     "ds_pool_capacity": {
       "type": "ds.search",
       "options": {
-        "query": "| mstats latest(pve_zpool_cap_percent) AS fill_pct latest(pve_zpool_size_bytes) AS size_bytes latest(pve_zpool_alloc_bytes) AS used_bytes latest(pve_zpool_free_bytes) AS free_bytes WHERE index=host_metrics span=5m BY host pool | stats latest(fill_pct) AS fill_pct latest(size_bytes) AS size_bytes latest(used_bytes) AS used_bytes latest(free_bytes) AS free_bytes BY host pool | search host=$node$ pool=$pool$ | eval size_gib=round(size_bytes/1073741824,2), used_gib=round(used_bytes/1073741824,2), free_gib=round(free_bytes/1073741824,2), fill_pct=round(fill_pct,1) | table host pool fill_pct size_gib used_gib free_gib",
-        "queryParameters": {
-          "earliest": "$time.earliest$",
-          "latest": "$time.latest$"
-        }
+        "query": "| mstats latest(pve_zpool_cap_percent) AS fill_pct latest(pve_zpool_size_bytes) AS size_bytes latest(pve_zpool_alloc_bytes) AS used_bytes latest(pve_zpool_free_bytes) AS free_bytes WHERE index=host_metrics span=5m BY host pool | stats latest(fill_pct) AS fill_pct latest(size_bytes) AS size_bytes latest(used_bytes) AS used_bytes latest(free_bytes) AS free_bytes BY host pool | search host=$node$ pool=$pool$ | eval size_gib=round(size_bytes/1073741824,2), used_gib=round(used_bytes/1073741824,2), free_gib=round(free_bytes/1073741824,2), fill_pct=round(fill_pct,1) | table host pool fill_pct size_gib used_gib free_gib"
       }
     },
     "ds_days_to_full": {
@@ -136,41 +128,25 @@
     "ds_pool_health": {
       "type": "ds.search",
       "options": {
-        "query": "| mstats latest(pve_zpool_health) AS health WHERE index=host_metrics span=5m BY host pool state | stats latest(health) AS health BY host pool state | where health=1 | search host=$node$ pool=$pool$ | table host pool state",
-        "queryParameters": {
-          "earliest": "$time.earliest$",
-          "latest": "$time.latest$"
-        }
+        "query": "| mstats latest(pve_zpool_health) AS health WHERE index=host_metrics span=5m BY host pool state | stats latest(health) AS health BY host pool state | where health=1 | search host=$node$ pool=$pool$ | table host pool state"
       }
     },
     "ds_pool_scrub": {
       "type": "ds.search",
       "options": {
-        "query": "| mstats latest(pve_zpool_scan_errors) AS scan_errors latest(pve_zpool_scan_end_time_seconds) AS scan_end_time_seconds WHERE index=host_metrics span=5m BY host pool | stats latest(scan_errors) AS scan_errors latest(scan_end_time_seconds) AS scan_end_time_seconds BY host pool | search host=$node$ pool=$pool$ | eval last_scan=if(scan_end_time_seconds>0,strftime(scan_end_time_seconds,\"%Y-%m-%d %H:%M:%S\"),\"never\") | table host pool scan_errors last_scan",
-        "queryParameters": {
-          "earliest": "$time.earliest$",
-          "latest": "$time.latest$"
-        }
+        "query": "| mstats latest(pve_zpool_scan_errors) AS scan_errors latest(pve_zpool_scan_end_time_seconds) AS scan_end_time_seconds WHERE index=host_metrics span=5m BY host pool | stats latest(scan_errors) AS scan_errors latest(scan_end_time_seconds) AS scan_end_time_seconds BY host pool | search host=$node$ pool=$pool$ | eval last_scan=if(scan_end_time_seconds>0,strftime(scan_end_time_seconds,\"%Y-%m-%d %H:%M:%S\"),\"never\") | table host pool scan_errors last_scan"
       }
     },
     "ds_pool_io": {
       "type": "ds.search",
       "options": {
-        "query": "| mstats avg(pve_zpool_read_bytes) AS read_bytes_per_second avg(pve_zpool_write_bytes) AS write_bytes_per_second WHERE index=host_metrics span=5m BY host pool | search host=$node$ pool=$pool$",
-        "queryParameters": {
-          "earliest": "$time.earliest$",
-          "latest": "$time.latest$"
-        }
+        "query": "| mstats avg(pve_zpool_read_bytes) AS read_bytes_per_second avg(pve_zpool_write_bytes) AS write_bytes_per_second WHERE index=host_metrics span=5m BY host pool | search host=$node$ pool=$pool$"
       }
     },
     "ds_smart": {
       "type": "ds.search",
       "options": {
-        "query": "| mstats latest(smartmon_device_smart_healthy) AS smart_healthy latest(smartmon_current_pending_sector_raw_value) AS pending_sectors latest(smartmon_reallocated_sector_ct_raw_value) AS reallocated_sectors latest(smartmon_power_on_hours_raw_value) AS power_on_hours latest(smartmon_temperature_celsius_raw_value) AS temperature_celsius WHERE index=host_metrics span=5m BY host disk type | stats latest(smart_healthy) AS smart_healthy latest(pending_sectors) AS pending_sectors latest(reallocated_sectors) AS reallocated_sectors latest(power_on_hours) AS power_on_hours latest(temperature_celsius) AS temperature_celsius BY host disk type | eval smart_status=case(smart_healthy=1,\"PASSED\",smart_healthy=0,\"FAILED\",true(),\"UNKNOWN\") | eval drive=disk.\" \".type | search host=$node$ drive=$device|s$ | table host drive smart_status pending_sectors reallocated_sectors power_on_hours temperature_celsius",
-        "queryParameters": {
-          "earliest": "$time.earliest$",
-          "latest": "$time.latest$"
-        }
+        "query": "| mstats latest(smartmon_device_smart_healthy) AS smart_healthy latest(smartmon_current_pending_sector_raw_value) AS pending_sectors latest(smartmon_reallocated_sector_ct_raw_value) AS reallocated_sectors latest(smartmon_power_on_hours_raw_value) AS power_on_hours latest(smartmon_temperature_celsius_raw_value) AS temperature_celsius WHERE index=host_metrics span=5m BY host disk type | stats latest(smart_healthy) AS smart_healthy latest(pending_sectors) AS pending_sectors latest(reallocated_sectors) AS reallocated_sectors latest(power_on_hours) AS power_on_hours latest(temperature_celsius) AS temperature_celsius BY host disk type | eval smart_status=case(smart_healthy=1,\"PASSED\",smart_healthy=0,\"FAILED\",true(),\"UNKNOWN\") | eval drive=disk.\" \".type | search host=$node$ drive=$device|s$ | table host drive smart_status pending_sectors reallocated_sectors power_on_hours temperature_celsius"
       }
     }
   },
