@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/JacobPEvans/splunk-homelab-dashboards/compare/v0.2.0...v0.2.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **app:** show the released version in app.conf ([#11](https://github.com/JacobPEvans/splunk-homelab-dashboards/issues/11)) ([acc49fc](https://github.com/JacobPEvans/splunk-homelab-dashboards/commit/acc49fc8969f3e8a0a094598db930256bfa371fa))
+
 ## [0.2.0](https://github.com/JacobPEvans/splunk-homelab-dashboards/compare/v0.1.0...v0.2.0) (2026-11-23)
 
 
